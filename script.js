@@ -586,7 +586,24 @@ async function runLocalImageAnalysis() {
 // Analizador de metadatos web: las conclusiones se derivan solo del HTML recibido.
 const pageMetadataForm=document.getElementById('pageMetadataForm'),pageMetadataButton=document.getElementById('pageMetadataButton'),pageMetadataStatus=document.getElementById('pageMetadataStatus'),pageMetadataResults=document.getElementById('pageMetadataResults');
 let pageMetadataBusy=false;
+function renderCertificate(result) {
+  const cert=result.certificate||{status:'unavailable',secure:false,message:'No se recibió información sobre el certificado.'};
+  const states={valid:'Certificado válido',invalid:'Certificado no válido',missing:'Sin certificado',unavailable:'No se pudo comprobar', 'not-applicable':'HTTP sin cifrar'};
+  const fields=[];
+  if(cert.status==='valid'||cert.status==='invalid'||cert.status==='missing') {
+    fields.push(['Nombre del certificado',cert.subject],['Emitido por',cert.issuer],['Válido desde',cert.validFrom],['Válido hasta',cert.validTo],['Protocolo TLS',cert.protocol],['Huella SHA-256',cert.fingerprint256]);
+    if(cert.daysRemaining!==null&&cert.daysRemaining!==undefined)fields.push(['Días hasta caducar',String(cert.daysRemaining)]);
+    if(cert.authorizationError)fields.push(['Detalle de validación',cert.authorizationError]);
+  }
+  const rows=fields.filter(([,value])=>value).map(([label,value])=>`<div class="certificate-detail"><strong>${esc(label)}</strong><span>${esc(String(value))}</span></div>`).join('');
+  return `<section class="certificate-check is-${esc(cert.status)}"><div class="certificate-heading"><h4>Conexión HTTPS y certificado</h4><span class="certificate-badge">${esc(states[cert.status]||'Estado desconocido')}</span></div><p>${esc(cert.message||'')}</p>${rows?`<div class="certificate-details">${rows}</div>`:''}${result.fetchError?`<p class="certificate-note">${esc(result.fetchError)}</p>`:''}</section>`;
+}
 function renderPageMetadata(result) {
+  const cert=renderCertificate(result);
+  if(!result.metadata) {
+    pageMetadataResults.innerHTML=`${cert}<div class="metadata-error"><strong>No se pudo leer el HTML</strong><p>${esc(result.fetchError||'El HTML no está disponible para analizar.')}</p></div>`;
+    return;
+  }
   const m=result.metadata,groups=[];
   const group=(title,description,items)=>groups.push({title,description,items});
   group('Metadatos básicos','Ayudan a identificar y resumir el contenido de la página.',[
@@ -611,7 +628,7 @@ function renderPageMetadata(result) {
   if(m.author)disclosures.push('La página declara un autor. Ese dato puede revelar un nombre o seudónimo, pero no confirma su identidad ni responsabilidad.');
   if(m.canonical)disclosures.push('La URL canónica declara una dirección preferida y puede revelar la estructura de URLs del sitio.');
   if(m.jsonLd.length||(m.microdata||[]).length)disclosures.push('Los datos estructurados pueden declarar nombres, organizaciones u otros detalles sobre el contenido; revísalos antes de publicar.');
-  pageMetadataResults.innerHTML=`<div class="metadata-summary"><strong>${found} campos con valor</strong><span>${missing} campos ausentes o vacíos</span><p>La página respondió correctamente: HTTP ${Number(result.status)||'—'}. Los valores proceden del HTML de <b>${esc(result.url)}</b>; un campo vacío no se ha inferido.</p></div>${cards}<section class="metadata-advice"><h4>Lectura del resultado</h4><p>${missing?`Faltan ${missing} de los campos revisados. Si quieres mejorar cómo se presenta la página, considera añadir título, descripción, idioma y los campos de vista previa que correspondan a su contenido.`:'Los campos revisados tienen valores. Comprueba que describan fielmente la página y que las vistas previas sean adecuadas.'}</p><p>${disclosures.length?disclosures.map(esc).join(' '):'No se encontraron en estos campos datos de autor o declaraciones estructuradas que permitan describir a responsables. Esto no demuestra que no haya información identificativa en otras partes de la página.'}</p><p class="mini-note">Análisis automático del HTML inicial: no ejecuta JavaScript, no revisa recursos externos ni confirma la exactitud de lo declarado. Una ausencia significa que el campo no apareció en el HTML recibido.</p></section>`;
+  pageMetadataResults.innerHTML=`${cert}<div class="metadata-summary"><strong>${found} campos con valor</strong><span>${missing} campos ausentes o vacíos</span><p>La página respondió correctamente: HTTP ${Number(result.status)||'—'}. Los valores proceden del HTML de <b>${esc(result.url)}</b>; un campo vacío no se ha inferido.</p></div>${cards}<section class="metadata-advice"><h4>Lectura del resultado</h4><p>${missing?`Faltan ${missing} de los campos revisados. Si quieres mejorar cómo se presenta la página, considera añadir título, descripción, idioma y los campos de vista previa que correspondan a su contenido.`:'Los campos revisados tienen valores. Comprueba que describan fielmente la página y que las vistas previas sean adecuadas.'}</p><p>${disclosures.length?disclosures.map(esc).join(' '):'No se encontraron en estos campos datos de autor o declaraciones estructuradas que permitan describir a responsables. Esto no demuestra que no haya información identificativa en otras partes de la página.'}</p><p class="mini-note">Análisis automático del HTML inicial: no ejecuta JavaScript, no revisa recursos externos ni confirma la exactitud de lo declarado. Una ausencia significa que el campo no apareció en el HTML recibido.</p></section>`;
 }
 async function analyzePageMetadata(event) {
   event?.preventDefault(); if(pageMetadataBusy)return;
@@ -622,7 +639,8 @@ async function analyzePageMetadata(event) {
     const response=await fetch('/api/analyze-page',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
     let data;try{data=await response.json()}catch{throw new Error('El servidor devolvió una respuesta que no se pudo interpretar.');}
     if(!response.ok)throw new Error(data.error||`No se pudo analizar la página (HTTP ${response.status}).`);
-    renderPageMetadata(data); pageMetadataStatus.textContent='Análisis terminado. Los resultados solo incluyen datos encontrados en el HTML.';
+    if(data.certificateAnalysis!==true||!data.certificate)throw new Error('El servidor local que responde es una versión anterior y todavía no comprueba certificados. Detén el servidor anterior y vuelve a iniciarlo desde la carpeta del proyecto con «pnpm start».');
+    renderPageMetadata(data); pageMetadataStatus.textContent=data.metadata?'Análisis terminado: metadatos HTML y estado del certificado revisados.':'No se descargó el HTML porque no se pudo verificar la conexión HTTPS.';
   } catch(error) {
     const disconnected=error instanceof TypeError||/failed to fetch|fetch failed|networkerror/i.test(error.message||'');
     const message=disconnected?'No se pudo conectar con el analizador. Abre esta web desde su servidor Node (pnpm start) y comprueba que siga activo. Si usas un alojamiento estático, también debe publicar POST /api/analyze-page.':error.message||'Comprueba la dirección y vuelve a intentarlo.';

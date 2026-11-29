@@ -323,6 +323,19 @@ footer { display: flex; justify-content: space-between; gap: 16px; max-width: 12
 .page-metadata-controls input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid var(--line-soft); border-radius: 9px; background: var(--bg); color: var(--text); font: inherit; }
 .page-metadata-controls input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .page-metadata-results { display: grid; gap: 12px; margin-top: 13px; }
+.certificate-check { padding: 13px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--bg); color: var(--text); }
+.certificate-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.certificate-heading h4 { margin: 0; color: var(--text); font-size: 14px; }
+.certificate-badge { padding: 4px 8px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.certificate-check.is-valid .certificate-badge { border-color: var(--green); color: var(--green); }
+.certificate-check.is-invalid .certificate-badge, .certificate-check.is-missing .certificate-badge { border-color: var(--amber); color: var(--amber); }
+.certificate-check.is-not-applicable .certificate-badge, .certificate-check.is-unavailable .certificate-badge { border-color: var(--line-soft); color: var(--muted); }
+.certificate-check > p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.certificate-details { display: grid; gap: 6px; margin-top: 10px; }
+.certificate-detail { display: grid; grid-template-columns: minmax(120px, .35fr) minmax(0, 1fr); gap: 8px; padding-top: 6px; border-top: 1px solid var(--line-soft); font-size: 11px; overflow-wrap: anywhere; }
+.certificate-detail strong { color: var(--text); }
+.certificate-detail span { color: var(--muted); }
+.certificate-check .certificate-note { padding-top: 8px; border-top: 1px dashed var(--line-soft); }
 .metadata-summary, .metadata-advice, .metadata-error { padding: 13px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--bg); color: var(--text); }
 .metadata-summary { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
 .metadata-summary p, .metadata-advice p, .metadata-error p { flex-basis: 100%; margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
@@ -398,7 +411,7 @@ footer { display: flex; justify-content: space-between; gap: 16px; max-width: 12
   .tracking-demo, .demo, .page-metadata-tool { padding: 13px; }
   .page-metadata-controls { flex-direction: column; }
   .page-metadata-controls > * { width: 100%; }
-  .tracking-output .meta-row, .metadata-output .meta-row, .analysis-card .meta-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .tracking-output .meta-row, .metadata-output .meta-row, .analysis-card .meta-row, .certificate-detail { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .console-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .console-stat { padding: 7px; }
   .console-stat strong { font-size: 10px; }
