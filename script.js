@@ -639,12 +639,12 @@ async function analyzePageMetadata(event) {
     const response=await fetch('/api/analyze-page',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
     let data;try{data=await response.json()}catch{throw new Error('El servidor devolvió una respuesta que no se pudo interpretar.');}
     if(!response.ok)throw new Error(data.error||`No se pudo analizar la página (HTTP ${response.status}).`);
-    if(data.certificateAnalysis!==true||!data.certificate)throw new Error('El servidor local que responde es una versión anterior y todavía no comprueba certificados. Detén el servidor anterior y vuelve a iniciarlo desde la carpeta del proyecto con «pnpm start».');
+    if(data.certificateAnalysis!==true||!data.certificate)throw new Error('La función de análisis respondió con una versión antigua. Abre la web desde el despliegue actualizado de Vercel y vuelve a intentarlo.');
     renderPageMetadata(data); pageMetadataStatus.textContent=data.metadata?'Análisis terminado: metadatos HTML y estado del certificado revisados.':'No se descargó el HTML porque no se pudo verificar la conexión HTTPS.';
   } catch(error) {
     const disconnected=error instanceof TypeError||/failed to fetch|fetch failed|networkerror/i.test(error.message||'');
-    const message=disconnected?'No se pudo conectar con el analizador. Abre esta web desde su servidor Node (pnpm start) y comprueba que siga activo. Si usas un alojamiento estático, también debe publicar POST /api/analyze-page.':error.message||'Comprueba la dirección y vuelve a intentarlo.';
-    pageMetadataResults.innerHTML=`<div class="metadata-error"><strong>No se pudo analizar esta página</strong><p>${esc(message)}</p><p>El navegador no recibió un resultado. Comprueba que el servidor esté activo y tenga acceso a Internet.</p></div>`;pageMetadataStatus.textContent='El análisis no terminó correctamente.';
+    const message=disconnected?'No se pudo conectar con la función de análisis. Comprueba que has abierto el sitio publicado en Vercel y que /api/health responde con «ok»: true. GitHub Pages y los archivos abiertos directamente no incluyen estas funciones.':error.message||'Comprueba la dirección y vuelve a intentarlo.';
+    pageMetadataResults.innerHTML=`<div class="metadata-error"><strong>No se pudo analizar esta página</strong><p>${esc(message)}</p><p>El navegador no recibió un resultado. Comprueba la conexión e inténtalo de nuevo.</p></div>`;pageMetadataStatus.textContent='El análisis no terminó correctamente.';
   }
   finally {pageMetadataBusy=false;setDisabled(pageMetadataButton,false)}
 }
@@ -654,8 +654,8 @@ pageMetadataButton.addEventListener('click',event=>{event.preventDefault();pageM
 // Detecta si la página se abrió desde el backend local o como archivo/GitHub Pages.
 async function showAnalyzerAvailability() {
   if(location.protocol==='file:') {
-    pageMetadataStatus.textContent='Esta página está abierta como archivo. Abre http://localhost:3000 (o el puerto que indique el servidor) para usar el análisis de páginas y los modelos visuales.';
-    localAiStatus.textContent='Para cargar los detectores visuales, abre la página desde el servidor local y asegúrate de tener conexión a Internet.';
+    pageMetadataStatus.textContent='Esta página está abierta como archivo. Para usar todas las funciones, abre el sitio publicado en Vercel. Si estás desarrollando localmente, usa «vercel dev».';
+    localAiStatus.textContent='Para cargar los detectores visuales, abre el sitio publicado o de desarrollo y asegúrate de tener conexión a Internet.';
     return;
   }
   try {
@@ -664,7 +664,7 @@ async function showAnalyzerAvailability() {
     const health=await response.json();
     if(health.ok)pageMetadataStatus.textContent='Backend conectado. El análisis de páginas y la revisión de imágenes están disponibles.';
   } catch(error) {
-    pageMetadataStatus.textContent='Backend no disponible. Esta versión estática puede revisar metadatos de imágenes, pero el análisis de páginas y Gemini requieren las funciones Node de Vercel.';
+    pageMetadataStatus.textContent='No se pudo conectar con las funciones de Vercel. La revisión de metadatos de imágenes sigue disponible; comprueba el despliegue e inténtalo de nuevo.';
   }
 }
 showAnalyzerAvailability();
