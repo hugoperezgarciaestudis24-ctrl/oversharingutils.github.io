@@ -4,29 +4,15 @@
 
 Projecte educatiu de Sergi i Hugo sobre l’oversharing, les galetes i la privacitat digital. Inclou explicacions, demostracions interactives i una revisió d’imatges. La interfície es pot veure en català, castellà i anglès, i permet canviar el tema i el color d’accent.
 
-## Requisits
+## Provar el projecte
 
-- Node.js
-- pnpm
-
-## Com iniciar el projecte
-
-Des de la carpeta principal del projecte, executa:
+El lloc es publica com a web estàtica a Vercel, amb funcions Node.js a `/api`. Per provar-lo localment, instal·la Node.js i Vercel CLI, enllaça el repositori al projecte amb `vercel link` i executa:
 
 ```sh
-pnpm install
-pnpm start
+vercel dev
 ```
 
-El servidor mostra a la terminal l’adreça on s’ha iniciat. Normalment és <http://localhost:3000>; si el port 3000 ja està ocupat, prova automàticament el 3001. Obre l’adreça indicada per la terminal. No obris `outputs/index.html` directament com a fitxer: les API i els mòduls visuals necessiten servir-se per HTTP.
-
-El servidor escolta a les interfícies de xarxa perquè es pugui provar des d’altres dispositius de la mateixa xarxa local. Fes-ho només en una xarxa de confiança i no exposis el port a Internet: el servidor no té inici de sessió.
-
-Per tornar a compilar els components de Lumen UI després de canviar `outputs/lumen-entry.js`, executa:
-
-```sh
-pnpm run build:ui
-```
+Obre l’adreça que mostra la terminal. L’analitzador de pàgines i l’opció Gemini fan servir les mateixes rutes Node.js que el desplegament de Vercel. La clau de Gemini és opcional: es pot introduir a **Opcions avançades** o configurar com a variable `GEMINI_API_KEY` al projecte de Vercel. No desis la clau al repositori.
 
 ## Funcions
 
@@ -57,14 +43,9 @@ Els motors de visió són al mòdul `outputs/modules/image-analysis.js` i es car
 
 L’opció externa és una ajuda visual inspirada en algunes funcions de Google Lens: pot descriure una escena, llegir text visible i suggerir indicis d’un lloc. No cerca imatges semblants al web ni garanteix identificar un monument o una adreça. Les coordenades GPS només provenen dels metadades EXIF.
 
-Per activar-la en desenvolupament, crea una clau a [Google AI Studio](https://aistudio.google.com/api-keys). La pots escriure a **Opcions avançades** de la pàgina, o passar-la al servidor com a variable d’entorn. Per exemple, a Linux o macOS:
+Per activar-la, crea una clau a [Google AI Studio](https://aistudio.google.com/api-keys). La pots escriure a **Opcions avançades** de la pàgina o configurar-la com a variable d’entorn `GEMINI_API_KEY` a Vercel.
 
-```sh
-export GEMINI_API_KEY="la-teva-clau"
-pnpm start
-```
-
-La clau escrita a la pàgina es manté només a la memòria de la pestanya i s’envia al servidor local quan demanes l’anàlisi; no s’escriu a `localStorage` ni a disc. Si accedeixes al servidor des d’un altre dispositiu per HTTP, fes-ho només en una xarxa de confiança perquè el trànsit no està xifrat. El servidor no retorna la clau al navegador. GitHub Pages, sense un backend configurat, manté disponible l’anàlisi local però no aquesta opció. L’aplicació redueix la imatge, la converteix a JPEG per eliminar-ne els EXIF i només l’envia a Google si la persona marca la casella i prem el botó. El nivell gratuït té límits de quota i Google indica que les sol·licituds del nivell gratuït es poden fer servir per millorar els seus productes. Revisa els [preus i límits vigents](https://ai.google.dev/gemini-api/docs/pricing) abans de fer-la servir; no és una quota il·limitada.
+La clau escrita a la pàgina es manté només a la memòria de la pestanya i s’envia per HTTPS a la funció Node.js quan demanes l’anàlisi; no s’escriu a `localStorage` ni al disc. La funció no retorna ni registra la clau. Vercel manté disponible l’anàlisi local i serveix aquesta API només després del consentiment explícit. L’aplicació redueix la imatge, la converteix a JPEG per eliminar-ne els EXIF i només l’envia a Google si la persona marca la casella i prem el botó. El nivell gratuït té límits de quota i Google indica que les sol·licituds del nivell gratuït es poden fer servir per millorar els seus productes. Revisa els [preus i límits vigents](https://ai.google.dev/gemini-api/docs/pricing) abans de fer-la servir; no és una quota il·limitada.
 
 ## Privacitat i límits
 
@@ -73,38 +54,36 @@ La clau escrita a la pàgina es manté només a la memòria de la pestanya i s�
 - Les coordenades només es mostren si es poden llegir de les metadades. Sense coordenades GPS, l’analitzador pot informar de text o elements visibles, però no afirma conèixer el lloc exacte. Si s’obre el mapa, OpenStreetMap rep les coordenades.
 - L’OCR pot llegir malament o no detectar text petit, borrós, inclinat, manuscrit o tapat. Human detecta possibles rostres, però no identifica les persones.
 - L’analitzador de pàgines envia l’adreça introduïda al servidor local, que descarrega només el HTML públic. Només admet HTTP/HTTPS, rebutja adreces locals o privades, no executa scripts, limita la resposta a 1,5 MB i interromp les peticions que tarden massa.
-- Les API de metadades de pàgines i Gemini només existeixen al servidor Node local. A GitHub Pages, que és allotjament estàtic, aquestes funcions de servidor no estan disponibles sense desplegar un backend.
+- Les API de metadades de pàgines i Gemini s’executen en funcions Node.js de Vercel. El fitxer `vercel.json` manté la web estàtica i Vercel publica les rutes de `api/` com a funcions.
 - La consola no consulta la IP automàticament. Si demanes la IP pública, `api.ipify.org` rep la petició i pot veure la teva IP. Les demostracions de galetes són simulacions i no instal·len galetes de seguiment reals.
 
 ## Diagnòstic
 
-- Comprova que `pnpm start` continua actiu i obre l’URL que ha indicat la terminal. Si veus errors de connexió o la pàgina s’ha obert com a `file://`, inicia el servidor i torna-la a obrir per HTTP.
-- Visita `/api/health` al mateix port de la pàgina. Una resposta JSON amb `"ok":true` confirma que el servidor actual està actiu. Si la pàgina carrega però aquesta ruta respon 404, probablement estàs veient una versió antiga o estàtica.
+- Si proves el projecte localment, executa `vercel dev` i obre l’adreça que indica la terminal. No obris la pàgina amb `file://`.
+- Visita `/api/health` al mateix domini. Una resposta JSON amb `"ok":true` confirma que les funcions Node.js estan actives. Si respon 404, comprova que el desplegament inclogui les funcions de `api/`.
 - En la primera anàlisi visual cal Internet per descarregar els models. Espera que acabin de carregar; si un motor falla, la resta de comprovacions disponibles poden continuar mostrant resultats parcials.
 - Gemini és opcional: cal escriure una clau a «Opcions avançades» o configurar `GEMINI_API_KEY` al servidor. La clau no s’inclou al repositori ni es desa al navegador.
 
 ## Tecnologies
 
 - HTML, CSS i JavaScript en fitxers separats.
-- Node.js per al servidor local i l’API de metadades de pàgines.
+- Node.js per a les funcions API de Vercel.
 - [Lumen Elements](https://www.npmjs.com/package/@santi020k/lumen-elements) per als components d’interfície.
 - [Human](https://github.com/vladmandic/human) per detectar rostres.
 - [Transformers.js](https://huggingface.co/docs/transformers.js) amb [DETR](https://huggingface.co/Xenova/detr-resnet-50) i [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) per a objectes i categories d’escena.
 - [Exifr](https://github.com/MikeKovarik/exifr) per llegir metadades i GPS.
 - [Tesseract.js](https://github.com/naptha/tesseract.js) per a OCR local.
-- [Gemini API](https://ai.google.dev/gemini-api/docs/image-understanding) com a opció de visió externa, desactivada si el servidor no té una clau configurada.
+- [Gemini API](https://ai.google.dev/gemini-api/docs/image-understanding) com a opció de visió externa, disponible amb una clau introduïda per l’usuari o configurada com a variable d’entorn.
 
 ## Fitxers principals
 
-- `outputs/index.html`: estructura i contingut de la pàgina.
-- `outputs/styles.css`: estils, temes, adaptació a mòbils i animacions.
-- `outputs/script.js`: idioma, consola, Kids Mode i lògica dels analitzadors.
-- `outputs/modules/image-analysis.js`: detectors locals de rostres i objectes, classificador d’escenes i OCR.
-- `outputs/assets/oversharingutils-logo.svg`: logotip de la capçalera i d’aquest README.
-- `outputs/lumen-entry.js`: components Lumen utilitzats.
-- `outputs/lumen-ui.js` i `outputs/lumen-ui.css`: compilació local dels components i estils Lumen.
-- `server.mjs`: servidor local, comprovació d’estat (`/api/health`), API de metadades de pàgines i proxy protegit per a l’anàlisi opcional amb Gemini. Si el port per defecte està ocupat, prova el següent.
-- `package.json` i `pnpm-lock.yaml`: dependències i ordres del projecte.
+- `index.html`, `styles.css`, `script.js`: interfície, estils i interaccions.
+- `modules/image-analysis.js`: models visuals locals del navegador.
+- `api/analyze-page.js`: descàrrega validada de pàgines públiques i extracció de metadades.
+- `api/analyze-image.js`: proxy de Gemini amb validació de la imatge i límits de petició.
+- `api/image-analysis-config.js` i `api/health.js`: estat del backend.
+- `lib/server.js`: validació de xarxa, límit de resposta, extracció HTML i utilitats de les API.
+- `vercel.json`: configuració estàtica i de desplegament.
 
 ## Autors
 
