@@ -59,28 +59,28 @@ La clau escrita a la pàgina es manté només a la memòria de la pestanya i s�
 
 ## Diagnòstic
 
-- Comprova que `pnpm start` continua actiu i obre l’URL que ha indicat la terminal. Si veus errors de connexió o la pàgina s’ha obert com a `file://`, inicia el servidor i torna-la a obrir per HTTP.
-- Visita `/api/health` al mateix port de la pàgina. Una resposta JSON amb `"ok":true` confirma que el servidor actual està actiu. Si la pàgina carrega però aquesta ruta respon 404, probablement estàs veient una versió antiga o estàtica.
+- Si proves el projecte localment, executa `vercel dev` i obre l’adreça que indica la terminal. No obris la pàgina amb `file://`.
+- Visita `/api/health` al mateix domini. Una resposta JSON amb `"ok":true` confirma que les funcions Node.js estan actives. Si respon 404, comprova que el desplegament inclogui les funcions de `api/`.
 - En la primera anàlisi visual cal Internet per descarregar els models. Espera que acabin de carregar; si un motor falla, la resta de comprovacions disponibles poden continuar mostrant resultats parcials.
 - Gemini és opcional: cal escriure una clau a «Opcions avançades» o configurar `GEMINI_API_KEY` al servidor. La clau no s’inclou al repositori ni es desa al navegador.
 
 ## Tecnologies
 
 - HTML, CSS i JavaScript en fitxers separats.
-- Node.js per al servidor local i l’API de metadades de pàgines.
+- Node.js per a les funcions API de Vercel.
 - [Lumen Elements](https://www.npmjs.com/package/@santi020k/lumen-elements) per als components d’interfície.
 - [Human](https://github.com/vladmandic/human) per detectar rostres.
 - [Transformers.js](https://huggingface.co/docs/transformers.js) amb [DETR](https://huggingface.co/Xenova/detr-resnet-50) i [CLIP](https://huggingface.co/Xenova/clip-vit-base-patch32) per a objectes i categories d’escena.
 - [Exifr](https://github.com/MikeKovarik/exifr) per llegir metadades i GPS.
 - [Tesseract.js](https://github.com/naptha/tesseract.js) per a OCR local.
-- [Gemini API](https://ai.google.dev/gemini-api/docs/image-understanding) com a opció de visió externa, desactivada si el servidor no té una clau configurada.
+- [Gemini API](https://ai.google.dev/gemini-api/docs/image-understanding) com a opció de visió externa, disponible amb una clau introduïda per l’usuari o configurada com a variable d’entorn.
 
 ## Fitxers principals
 
-- `index.html`, `styles.css), `script.js`: interfície, estils i interaccions.
+- `index.html`, `styles.css`, `script.js`: interfície, estils i interaccions.
 - `modules/image-analysis.js`: models visuals locals del navegador.
-- `api/analyze-page.js): descàrrega validada de pàgines públiques i extracció de metadades.
-- `api/analyze-image.js): proxy de Gemini amb validació de la imatge i límits de petició.
+- `api/analyze-page.js`: descàrrega validada de pàgines públiques i extracció de metadades.
+- `api/analyze-image.js`: proxy de Gemini amb validació de la imatge i límits de petició.
 - `api/image-analysis-config.js` i `api/health.js`: estat del backend.
 - `lib/server.js`: validació de xarxa, límit de resposta, extracció HTML i utilitats de les API.
 - `vercel.json`: configuració estàtica i de desplegament.
