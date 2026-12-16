@@ -458,8 +458,8 @@ let externalAiAvailable=false,externalAiConfigured=false,externalAiBusy=false;
 function externalAiCopy(key) {
   const lang=langSelect.value;
   const copy={
-    ready:{es:'Servidor local disponible. Introduce tu clave o usa la configurada en el servidor; después acepta el envío.',ca:'Servidor local disponible. Introdueix la teva clau o fes servir la configurada al servidor; després accepta l’enviament.',en:'Local server available. Enter your key or use the one configured on the server, then consent to sending.'},
-    unavailable:{es:'No disponible. Inicia el servidor local; GitHub Pages no tiene un backend configurado para esta API.',ca:'No disponible. Inicia el servidor local; GitHub Pages no té un backend configurat per a aquesta API.',en:'Unavailable. Start the local server; GitHub Pages has no backend configured for this API.'},
+    ready:{es:'API disponible. Introduce tu clave o usa la configurada en Vercel; después acepta el envío.',ca:'API disponible. Introdueix la clau o fes servir la configurada a Vercel; després accepta l’enviament.',en:'API available. Enter your key or use the one configured in Vercel, then consent to sending.'},
+    unavailable:{es:'API no disponible. Comprueba que el despliegue de Vercel incluya las funciones Node.',ca:'API no disponible. Comprova que el desplegament de Vercel inclogui les funcions Node.',en:'API unavailable. Check that the Vercel deployment includes the Node functions.'},
     consent:{es:'La imagen solo se enviará a Google después de marcar el consentimiento y pulsar el botón.',ca:'La imatge només s’enviarà a Google després de marcar el consentiment i prémer el botó.',en:'The image will only be sent to Google after you check consent and press the button.'},
     sending:{es:'Preparando una copia reducida y enviándola a Gemini…',ca:'Preparant una còpia reduïda i enviant-la a Gemini…',en:'Preparing a reduced copy and sending it to Gemini…'},
     done:{es:'Análisis externo terminado. La respuesta es orientativa; revisa las pistas por tu cuenta.',ca:'Anàlisi externa acabada. La resposta és orientativa; revisa les pistes pel teu compte.',en:'External analysis complete. Treat the response as guidance and check its clues yourself.'},
@@ -662,9 +662,9 @@ async function showAnalyzerAvailability() {
     const response=await fetch('/api/health',{cache:'no-store'});
     if(!response.ok)throw new Error('backend unavailable');
     const health=await response.json();
-    if(health.ok)pageMetadataStatus.textContent='Servidor local conectado. El análisis de páginas y la revisión de imágenes están disponibles.';
+    if(health.ok)pageMetadataStatus.textContent='Backend conectado. El análisis de páginas y la revisión de imágenes están disponibles.';
   } catch(error) {
-    pageMetadataStatus.textContent='Servidor de análisis no disponible. Esta versión estática puede revisar metadatos de imágenes, pero el análisis de páginas y Gemini requieren el servidor Node local.';
+    pageMetadataStatus.textContent='Backend no disponible. Esta versión estática puede revisar metadatos de imágenes, pero el análisis de páginas y Gemini requieren las funciones Node de Vercel.';
   }
 }
 showAnalyzerAvailability();
@@ -705,7 +705,7 @@ const i18n= {
   externalAiIntro:{ca:'Anàlisi visual externa amb Gemini, semblant a algunes funcions de Lens: pot descriure l’escena, llegir text visible i indicar pistes del lloc. No cerca imatges similars ni garanteix identificar el lloc.',en:'External visual analysis with Gemini, similar to some Lens features: it can describe the scene, read visible text, and point out location clues. It does not search for matching images or guarantee identification.'},
   externalAiKeyLabel:{ca:'Clau API de Gemini',en:'Gemini API key'},
   externalAiGetKey:{ca:'Crea o consulta una clau gratuïta ↗',en:'Create or view a free API key ↗'},
-  externalAiKeyNote:{ca:'La clau només es manté en aquesta pestanya i s’envia al servidor local quan demanes l’anàlisi. No es desa al navegador ni al disc. En una xarxa Wi-Fi compartida, algú podria interceptar el trànsit HTTP: fes servir aquesta opció només en una xarxa de confiança.',en:'The key stays only in this tab and is sent to the local server when you request analysis. It is not saved in browser storage or to disk. On shared Wi-Fi, someone could intercept HTTP traffic: use this only on a trusted network.'},
+  externalAiKeyNote:{ca:'La clau només es manté en aquesta pestanya i s’envia per HTTPS al backend quan demanes l’anàlisi. No es desa al navegador ni al disc.',en:'The key stays only in this tab and is sent over HTTPS to the backend when you request analysis. It is not saved in browser storage or to disk.'},
   externalAiConsent:{ca:'Accepto enviar una còpia reduïda d’aquesta imatge a Google Gemini per analitzar-la. La còpia no inclou les metadades EXIF; amb la quota gratuïta, Google pot fer servir les sol·licituds per millorar els seus productes.',en:'I agree to send a reduced copy of this image to Google Gemini for analysis. The copy excludes EXIF metadata; on the free tier, Google may use requests to improve its products.'},
   externalAiButton:{ca:'[ Analitza amb Gemini (extern) ]',en:'[ Analyze with Gemini (external) ]'},
   externalAiLoading:{ca:'Comprovant si el servidor local té l’API configurada…',en:'Checking whether the local server has the API configured…'},
